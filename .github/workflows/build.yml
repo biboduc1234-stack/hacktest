@@ -1,0 +1,42 @@
+name: Build SupremeMenu
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Theos
+        run: |
+          brew install ldid xz
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          echo "THEOS=$HOME/theos" >> $GITHUB_ENV
+
+      - name: Install iOS SDK
+        run: |
+          git clone --depth=1 https://github.com/theos/sdks.git $HOME/sdks
+          mkdir -p $HOME/theos/sdks
+          cp -r $HOME/sdks/iPhoneOS*.sdk $HOME/theos/sdks/ 2>/dev/null || true
+
+      - name: Clone ImGui
+        run: |
+          git clone --depth=1 https://github.com/ocornut/imgui.git imgui_src
+          mkdir imgui
+          cp imgui_src/*.cpp imgui_src/*.h imgui/
+          cp imgui_src/backends/imgui_impl_metal.h imgui_src/backends/imgui_impl_metal.mm imgui/
+
+      - name: Build
+        run: |
+          make clean
+          make
+
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: SupremeMenu-dylib
+          path: .theos/obj/SupremeMenu.dylib
