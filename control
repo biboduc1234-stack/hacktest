@@ -1,0 +1,8 @@
+Package: com.kovak.suprememenu
+Name: SupremeMenu
+Version: 1.0
+Architecture: iphoneos-arm64
+Description: Supreme Duelist Stickman cheat menu
+Maintainer: Kovak
+Author: Kovak
+Section: Tweaks
