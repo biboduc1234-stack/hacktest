@@ -29,9 +29,10 @@ bool il2cpp_init() {
 void* il2cpp_find_method(const char* ns, const char* cls, const char* mtd, int argc) {
     void* domain = g_il2cpp.domain_get();
     size_t count = 0;
-    void** asms = g_il2cpp.domain_get_assemblies(domain, &count);
+    void* asms = g_il2cpp.domain_get_assemblies(domain, &count);
+    void** arr = (void**)asms;
     for (size_t i = 0; i < count; i++) {
-        void* img = g_il2cpp.assembly_get_image(asms[i]);
+        void* img = g_il2cpp.assembly_get_image(arr[i]);
         void* klass = g_il2cpp.class_from_name(img, ns, cls);
         if (klass) {
             void* m = g_il2cpp.class_get_method_from_name(klass, mtd, argc);
@@ -40,7 +41,6 @@ void* il2cpp_find_method(const char* ns, const char* cls, const char* mtd, int a
     }
     return nullptr;
 }
-
 void* il2cpp_method_ptr(void* method) {
     return *(void**)method;
 }
@@ -93,7 +93,8 @@ static void installHooks() {
     if (m) MSHookFunction(il2cpp_method_ptr(m), (void*)hook_SetInt, (void**)&orig_SetInt);
 }
 
-%ctor {
+__attribute__((constructor))
+static void init_menu() {
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, 3 * NSEC_PER_SEC),
                    dispatch_get_main_queue(), ^{
         installHooks();
