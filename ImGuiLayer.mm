@@ -11,12 +11,26 @@ struct CheatState {
 };
 extern CheatState g_cheat;
 
+@interface OverlayWindow : UIWindow
+@property (nonatomic, assign) CGRect menuRect;
+@end
+
+@implementation OverlayWindow
+- (UIView *)hitTest:(CGPoint)point withEvent:(UIEvent *)event {
+    if (CGRectContainsPoint(self.menuRect, point)) {
+        return [super hitTest:point withEvent:event];
+    }
+    return nil; // touch xuyên xuống game
+}
+@end
+
 @interface ImGuiLayer ()
-@property (nonatomic, strong) UIWindow *win;
+@property (nonatomic, strong) OverlayWindow *win;
 @property (nonatomic, strong) CAMetalLayer *layer;
 @property (nonatomic, strong) id<MTLDevice> dev;
 @property (nonatomic, strong) id<MTLCommandQueue> queue;
 @property (nonatomic, strong) CADisplayLink *link;
+@property (nonatomic, assign) BOOL touchActive;
 @end
 
 @implementation ImGuiLayer
@@ -32,7 +46,7 @@ extern CheatState g_cheat;
     self.dev = MTLCreateSystemDefaultDevice();
     self.queue = [self.dev newCommandQueue];
 
-    self.win = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
+    self.win = [[OverlayWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     self.win.windowLevel = UIWindowLevelAlert + 1;
     self.win.opaque = NO;
     self.win.backgroundColor = UIColor.clearColor;
@@ -40,6 +54,7 @@ extern CheatState g_cheat;
     self.win.rootViewController.view.opaque = NO;
     self.win.rootViewController.view.backgroundColor = UIColor.clearColor;
     self.win.rootViewController.view.layer.backgroundColor = UIColor.clearColor.CGColor;
+    self.win.menuRect = CGRectMake(20, 80, 280, 360);
     self.win.hidden = NO;
 
     self.layer = [CAMetalLayer layer];
@@ -61,6 +76,8 @@ extern CheatState g_cheat;
 
     UIPanGestureRecognizer *pan = [[UIPanGestureRecognizer alloc]
         initWithTarget:self action:@selector(onPan:)];
+    pan.cancelsTouchesInView = NO;
+    pan.maximumNumberOfTouches = 1;
     [self.win addGestureRecognizer:pan];
 
     self.link = [CADisplayLink displayLinkWithTarget:self selector:@selector(tick)];
@@ -71,9 +88,15 @@ extern CheatState g_cheat;
     CGPoint p = [g locationInView:self.win];
     ImGuiIO &io = ImGui::GetIO();
     io.MousePos = ImVec2(p.x, p.y);
-    io.MouseDown[0] = (g.state == UIGestureRecognizerStateBegan ||
-                       g.state == UIGestureRecognizerStateChanged);
-    if (g.state == UIGestureRecognizerStateEnded) io.MouseDown[0] = false;
+    if (g.state == UIGestureRecognizerStateBegan ||
+        g.state == UIGestureRecognizerStateChanged) {
+        io.MouseDown[0] = true;
+        self.touchActive = YES;
+    } else if (g.state == UIGestureRecognizerStateEnded ||
+               g.state == UIGestureRecognizerStateCancelled) {
+        io.MouseDown[0] = false;
+        self.touchActive = NO;
+    }
 }
 
 - (void)tick {
@@ -96,6 +119,11 @@ extern CheatState g_cheat;
 
         ImGui::SetNextWindowSize(ImVec2(280, 360), ImGuiCond_FirstUseEver);
         ImGui::Begin("Supreme Menu");
+        ImVec2 wpos = ImGui::GetWindowPos();
+        ImVec2 wsize = ImGui::GetWindowSize();
+        self.win.menuRect = CGRectMake(wpos.x - 10, wpos.y - 10,
+                                       wsize.x + 20, wsize.y + 20);
+
         ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.6f, 1.0f), "Supreme Duelist Stickman");
         ImGui::Separator();
         ImGui::Checkbox("Unlimited Gold",     &g_cheat.unlimitedGold);
