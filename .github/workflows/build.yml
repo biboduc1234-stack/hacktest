@@ -35,8 +35,15 @@ jobs:
           make clean
           make
 
+      - name: Find and copy dylib
+        run: |
+          echo "=== Listing .theos ==="
+          find .theos -name "*.dylib" || true
+          mkdir -p output
+          cp $(find .theos -name "SupremeMenu.dylib" | head -n 1) output/SupremeMenu.dylib
+
       - name: Upload dylib
         uses: actions/upload-artifact@v4
         with:
           name: SupremeMenu-dylib
-          path: .theos/obj/SupremeMenu.dylib
+          path: output/SupremeMenu.dylib
