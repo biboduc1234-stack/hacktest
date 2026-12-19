@@ -16,6 +16,7 @@ SupremeMenu_CFLAGS := -fobjc-arc -std=c++17 -Iimgui -Iimgui/backends
 SupremeMenu_CCFLAGS := -std=c++17 -Iimgui -Iimgui/backends
 SupremeMenu_OBJCFLAGS := -fobjc-arc -Iimgui -Iimgui/backends
 SupremeMenu_FRAMEWORKS := UIKit Foundation Metal MetalKit QuartzCore
-SupremeMenu_LDFLAGS := -undefined dynamic_lookup -not_for_dyld_shared_cache
+SupremeMenu_LDFLAGS := -undefined dynamic_lookup -Wl,-not_for_dyld_shared_cache
+LD_SHARED_CACHE_ELIGIBLE := NO
 
 include $(THEOS_MAKE_PATH)/library.mk
