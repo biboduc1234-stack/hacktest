@@ -39,6 +39,7 @@ extern CheatState g_cheat;
     self.win.rootViewController = [UIViewController new];
     self.win.rootViewController.view.opaque = NO;
     self.win.rootViewController.view.backgroundColor = UIColor.clearColor;
+    self.win.rootViewController.view.layer.backgroundColor = UIColor.clearColor.CGColor;
     self.win.hidden = NO;
 
     self.layer = [CAMetalLayer layer];
@@ -84,7 +85,7 @@ extern CheatState g_cheat;
         desc.colorAttachments[0].texture = d.texture;
         desc.colorAttachments[0].loadAction = MTLLoadActionClear;
         desc.colorAttachments[0].storeAction = MTLStoreActionStore;
-        desc.colorAttachments[0].clearColor = MTLClearColorMake(0,0,0,0);
+        desc.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0);
 
         id<MTLCommandBuffer> cmd = [self.queue commandBuffer];
         id<MTLRenderCommandEncoder> enc =
@@ -95,7 +96,7 @@ extern CheatState g_cheat;
 
         ImGui::SetNextWindowSize(ImVec2(280, 360), ImGuiCond_FirstUseEver);
         ImGui::Begin("Supreme Menu");
-        ImGui::TextColored(ImVec4(0.4f,1,0.6f,1), "Supreme Duelist Stickman");
+        ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.6f, 1.0f), "Supreme Duelist Stickman");
         ImGui::Separator();
         ImGui::Checkbox("Unlimited Gold",     &g_cheat.unlimitedGold);
         ImGui::InputInt("Gold Value",         &g_cheat.goldValue);
