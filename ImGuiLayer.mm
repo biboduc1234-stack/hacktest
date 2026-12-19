@@ -34,13 +34,20 @@ extern CheatState g_cheat;
 
     self.win = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
     self.win.windowLevel = UIWindowLevelAlert + 1;
+    self.win.opaque = NO;
     self.win.backgroundColor = UIColor.clearColor;
     self.win.rootViewController = [UIViewController new];
+    self.win.rootViewController.view.opaque = NO;
+    self.win.rootViewController.view.backgroundColor = UIColor.clearColor;
     self.win.hidden = NO;
 
     self.layer = [CAMetalLayer layer];
     self.layer.device = self.dev;
     self.layer.pixelFormat = MTLPixelFormatBGRA8Unorm;
+    self.layer.opaque = NO;
+    self.layer.backgroundColor = UIColor.clearColor.CGColor;
+    self.layer.framebufferOnly = NO;
+    self.layer.presentsWithTransaction = NO;
     self.layer.frame = self.win.bounds;
     [self.win.rootViewController.view.layer addSublayer:self.layer];
 
